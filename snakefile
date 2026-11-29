@@ -44,17 +44,131 @@ rule quality_control:
 
 
 # Mapping the quality checked reads to the host genome
-
 rule host_mapping:
-	input:
-		c1 = "clean/{sample}_1P.fastq",
-		c2 = "clean/{sample}_2P.fastq"
-	output:
-		u1 = "unmapped/{sample}_1.fastq",
-		u2 = "unmapped/{sample}_2.fastq",
-		u3 = "unmapped/{sample}_mapped.bam",
-		singletons = "unmapped/{sample}_singletons.fastq",
-		gc = "results/{sample}_gene_count.tsv"
+    input:
+        c1 = "clean/{sample}_1P.fastq",
+        c2 = "clean/{sample}_2P.fastq"
+    output:
+        u1 = "unmapped/{sample}_1.fastq",
+        u2 = "unmapped/{sample}_2.fastq",
+        u3 = "unmapped/{sample}_mapped.bam",
+        gc = "results/{sample}_gene_count.tsv"
+    params:
+        genome_dir = config["genome_dir"],
+        hisat2_index = config["hisat2_index"],
+        minimap2_index = config["minimap2_index"],
+        coverage = config["min_coverage"],
+        identity = config["min_identity"],
+        max_unaligned = config["max_unaligned"]
+    threads:
+        int(config["cores"])
+    shell:
+        """
+        d=unmapped/{wildcards.sample}_filter
+
+        mkdir -p "$d" results
+
+        # 1. STAR
+
+        echo "### STAR host mapping ###"
+
+        STAR \
+            --runThreadN {threads} \
+            --genomeDir {params.genome_dir:q} \
+            --readFilesIn {input.c1:q} {input.c2:q} \
+            --outSAMtype BAM SortedByCoordinate \
+            --outSAMunmapped Within KeepPairs \
+            --outSAMattributes NH HI AS nM NM ch \
+            --outFileNamePrefix "$d/star_" \
+            --quantMode GeneCounts \
+            --chimSegmentMin 20 \
+            --chimJunctionOverhangMin 20 \
+            --chimOutType Junctions WithinBAM SoftClip
+
+        mv "$d/star_Aligned.sortedByCoord.out.bam" {output.u3:q}
+
+        cp "$d/star_ReadsPerGene.out.tab" {output.gc:q}
+
+        python scripts/filter_human.py \
+            {output.u3:q} \
+            {input.c1:q} \
+            {input.c2:q} \
+            "$d/star_1.fastq" \
+            "$d/star_2.fastq" \
+            {params.coverage} \
+            {params.identity} \
+            {params.max_unaligned} \
+            > "$d/star_filter.log"
+
+
+        # 2. HISAT2
+
+        echo "### HISAT2 host mapping ###"
+
+        if [ -s "$d/star_1.fastq" ]; then
+
+            hisat2 \
+                -p {threads} \
+                -x {params.hisat2_index:q} \
+                -1 "$d/star_1.fastq" \
+                -2 "$d/star_2.fastq" \
+                2> "$d/hisat2.log" |
+                samtools view -b -o "$d/hisat2.bam" -
+
+            python scripts/filter_human.py \
+                "$d/hisat2.bam" \
+                "$d/star_1.fastq" \
+                "$d/star_2.fastq" \
+                "$d/hisat2_1.fastq" \
+                "$d/hisat2_2.fastq" \
+                {params.coverage} \
+                {params.identity} \
+                {params.max_unaligned} \
+                > "$d/hisat2_filter.log"
+
+        else
+
+            touch "$d/hisat2_1.fastq" "$d/hisat2_2.fastq"
+
+        fi
+
+
+        # 3. Minimap2
+
+        echo "### Minimap2 host mapping ###"
+
+        if [ -s "$d/hisat2_1.fastq" ]; then
+
+            minimap2 \
+                -ax splice:sr \
+                -Y \
+                -t {threads} \
+                {params.minimap2_index:q} \
+                "$d/hisat2_1.fastq" \
+                "$d/hisat2_2.fastq" \
+                2> "$d/minimap2.log" |
+                samtools view -b -o "$d/minimap2.bam" -
+
+            python scripts/filter_human.py \
+                "$d/minimap2.bam" \
+                "$d/hisat2_1.fastq" \
+                "$d/hisat2_2.fastq" \
+                {output.u1:q} \
+                {output.u2:q} \
+                {params.coverage} \
+                {params.identity} \
+                {params.max_unaligned} \
+                > "$d/minimap2_filter.log"
+
+        else
+
+            touch {output.u1:q} {output.u2:q}
+
+        fi
+
+        echo "### Host filtering completed ###"
+        """
+
 #optional intermediate BAM files
 #Separate unmapped reads with human-mapped mates
 #d1 = "unmapped/{sample}_discordant_unmapped.bam",
