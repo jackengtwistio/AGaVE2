@@ -1,13 +1,19 @@
-# Directory of the host genome index for STAR
-genome_dir: "/home/azureuser/refs/human/T2T/STAR"
+# STAR
+genome_dir: "/home/azureuser/refs/human/HG002/STAR"
 
-# Directory of the host genome in mmi format (for minimap2)
-#human_minimap: "/home/azureuser/refs/human/T2T/CHM13v2.0_RefSeq.mmi"
-human_minimap: "/home/azureuser/refs/human/HG002/human.fna"
-
+# HISAT2
 hisat2_index: "/home/azureuser/refs/human/HG002/hisat2/human"
 
+# Minimap2: short RNA-seq reads
 minimap2_index: "/home/azureuser/refs/human/HG002/splice_sr.mmi"
+
+# Minimap2: assembled contigs
+human_minimap: "/home/azureuser/refs/human/HG002/splice.mmi"
+
+# Human filtering thresholds
+min_coverage: 0.95
+min_identity: 0.95
+max_unaligned: 15
 
 vg_prefix: ""
 
