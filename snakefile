@@ -139,6 +139,8 @@ rule host_mapping:
             minimap2 \
                 -ax splice:sr \
                 -Y \
+				#Without --split-prefix, Minimap2 may produce SAM output without the required @SQ header lines, preventing SAMtools from converting it into BAM correctly
+				--split-prefix "$d/mm2_tmp" \
                 -t {threads} \
                 {params.minimap2_index:q} \
                 "$d/hisat2_1.fastq" \
