@@ -31,7 +31,9 @@ plot_ref <- function(x){
 
   g <- ggplot(data=x)+geom_rect(data=x, mapping=aes(xmin=0, xmax=V4, ymin=-0.15, ymax=0.15),color="black",fill="red")+
     theme_minimal()+ggtitle(x$V1)+scale_x_continuous(position = "top")+
-    theme(panel.grid.major = element_blank(),
+    theme(plot.background = element_rect(fill="white", colour=NA),
+          panel.background = element_rect(fill="white", colour=NA),
+          panel.grid.major = element_blank(),
           panel.grid.minor = element_blank(),
           panel.border = element_blank(),
           axis.ticks = element_line(linewidth = 1),
@@ -248,7 +250,7 @@ if(!"0"%in%lev){
     
     g_temp <- plot_aln(temp)
 
-    ggsave(paste(outdir,lev[i],"_mapped.jpg",sep=""),g_temp,width = 1200,height = 800,units = "px",dpi=200)
+    ggsave(paste(outdir,lev[i],"_mapped.jpg",sep=""),g_temp,width = 1200,height = 800,units = "px",dpi=200,bg="white")
 
 
     if(any(sapply(temp[,9],stri_length)>1)){
@@ -262,6 +264,6 @@ if(!"0"%in%lev){
   g <- ggplot(data, aes(x=0,y=0))+theme_void()+
   annotate("text",x=0,y=0,label="No viral sequence found",size=10)
 
-  ggsave(paste(outdir,"NO_VIRUS.jpg",sep=""),g,width = 1200,height = 800,units = "px",dpi=200)
+  ggsave(paste(outdir,"NO_VIRUS.jpg",sep=""),g,width = 1200,height = 800,units = "px",dpi=200,bg="white")
 }
 
