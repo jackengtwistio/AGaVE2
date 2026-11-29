@@ -52,7 +52,6 @@ rule host_mapping:
         u1 = "unmapped/{sample}_1.fastq",
         u2 = "unmapped/{sample}_2.fastq",
         u3 = "unmapped/{sample}_mapped.bam",
-        gc = "results/{sample}_gene_count.tsv"
     params:
         genome_dir = config["genome_dir"],
         hisat2_index = config["hisat2_index"],
@@ -76,18 +75,15 @@ rule host_mapping:
             --runThreadN {threads} \
             --genomeDir {params.genome_dir:q} \
             --readFilesIn {input.c1:q} {input.c2:q} \
-            --outSAMtype BAM SortedByCoordinate \
+			--outSAMtype BAM Unsorted \
             --outSAMunmapped Within KeepPairs \
             --outSAMattributes NH HI AS nM NM ch \
             --outFileNamePrefix "$d/star_" \
-            --quantMode GeneCounts \
             --chimSegmentMin 20 \
             --chimJunctionOverhangMin 20 \
             --chimOutType Junctions WithinBAM SoftClip
 
-        mv "$d/star_Aligned.sortedByCoord.out.bam" {output.u3:q}
-
-        cp "$d/star_ReadsPerGene.out.tab" {output.gc:q}
+		mv "$d/star_Aligned.out.bam" {output.u3:q}
 
         python scripts/filter_human.py \
             {output.u3:q} \
@@ -128,7 +124,8 @@ rule host_mapping:
 
         else
 
-            touch "$d/hisat2_1.fastq" "$d/hisat2_2.fastq"
+			: > "$d/hisat2_1.fastq"
+			: > "$d/hisat2_2.fastq"
 
         fi
 
@@ -162,67 +159,13 @@ rule host_mapping:
 
         else
 
-            touch {output.u1:q} {output.u2:q}
+            : > {output.u1:q}
+			: > {output.u2:q}
 
         fi
 
         echo "### Host filtering completed ###"
         """
-
-#optional intermediate BAM files
-#Separate unmapped reads with human-mapped mates
-#d1 = "unmapped/{sample}_discordant_unmapped.bam",
-#Separate human-mapped mates
-#d2 = "unmapped/{sample}_discordant_human.bam",
-
-	params:
-		genome_dir = config["genome_dir"],
-		cores = config["cores"]
-	shell:
-		"""
-		
-		printf  "\n###Mapping paired reads of {wildcards.sample} to host###\n\n"
-
-		STAR \
-			--runThreadN {params.cores} \
-			--genomeDir {params.genome_dir} \
-			--readFilesIn {input.c1} {input.c2} \
-			--outSAMtype BAM SortedByCoordinate \
-			--outSAMstrandField intronMotif \
-			--outFileNamePrefix unmapped/{wildcards.sample}_mapped \
-			--quantMode GeneCounts \
-			--outSAMunmapped Within
-
-		printf  "\n###Mapped paired reads of {wildcards.sample} to host###\n\n"
-
-		mv unmapped/{wildcards.sample}_mapped*.bam unmapped/{wildcards.sample}_mapped.bam
-
-		printf  "\n###Extracing unmapped reads###\n\n"
-
-		samtools collate -u -O {output.u3} \
-			| samtools fastq \
-				-f 4 \
-				-F 0x900 \
-				-n \
-				-1 {output.u1} \
-				-2 {output.u2} \
-				-0 /dev/null \
-				-s {output.singletons} \
-				-
-
-		rm unmapped/{wildcards.sample}_mappedLog.* unmapped/{wildcards.sample}_mappedSJ.out.tab
-
-		cp unmapped/{wildcards.sample}_mappedReadsPerGene.out.tab results/{wildcards.sample}_gene_count.tsv
-		
-		"""
-
-	# STAR command for RNA-seq alignment to host genome
-    # -runThreadN {params.cores}                 : use multiple threads for speed
-    # --genomeDir {params.genome_dir}            : directory with host reference genome
-    # --sjdbGTFfile {params.genome_dir}/*.gtf    : gene annotation GTF file
-    # --sjdbOverhang 150                         : read length minus 1 for splice junction detection
-    # samtools view -b -f 4                      : extract unmapped reads from BAM file
-    # bedtools bamtofastq                        : convert BAM to FASTQ for unmapped reads
 
 
 
