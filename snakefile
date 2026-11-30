@@ -58,7 +58,7 @@ rule host_mapping:
         minimap2_index = config["minimap2_index"],
         coverage = config["min_coverage"],
         identity = config["min_identity"],
-        max_unaligned = config["max_unaligned"]
+        max_unaligned = config["max_unaligned"],
 		use_minimap2 = str(config.get("use_minimap2", False)).lower()
     threads:
         int(config["cores"])
