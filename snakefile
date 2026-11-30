@@ -59,6 +59,7 @@ rule host_mapping:
         coverage = config["min_coverage"],
         identity = config["min_identity"],
         max_unaligned = config["max_unaligned"]
+		use_minimap2 = str(config.get("use_minimap2", False)).lower()
     threads:
         int(config["cores"])
     shell:
@@ -130,44 +131,60 @@ rule host_mapping:
         fi
 
 
-        # 3. Minimap2
 
-        echo "### Minimap2 host mapping ###"
+        # 3. Optional Minimap2 host filtering
 
-        if [ -s "$d/hisat2_1.fastq" ]; then
+        if [ "{params.use_minimap2}" = "true" ]; then
 
-            minimap2 \
-                -ax splice:sr \
-                -Y \
-				#Without --split-prefix, Minimap2 may produce SAM output without the required @SQ header lines, preventing SAMtools from converting it into BAM correctly
-				--split-prefix "$d/mm2_tmp" \
-                -t {threads} \
-                {params.minimap2_index:q} \
-                "$d/hisat2_1.fastq" \
-                "$d/hisat2_2.fastq" \
-                2> "$d/minimap2.log" |
-                samtools view -b -o "$d/minimap2.bam" -
+            echo "### Minimap2 host mapping ###"
 
-            python scripts/filter_human.py \
-                "$d/minimap2.bam" \
-                "$d/hisat2_1.fastq" \
-                "$d/hisat2_2.fastq" \
-                {output.u1:q} \
-                {output.u2:q} \
-                {params.coverage} \
-                {params.identity} \
-                {params.max_unaligned} \
-                > "$d/minimap2_filter.log"
+            if [ -s "$d/hisat2_1.fastq" ]; then
+
+                minimap2 \
+                    -ax splice:sr \
+                    -Y \
+                    --split-prefix "$d/mm2_tmp" \
+                    -t {threads} \
+                    {params.minimap2_index:q} \
+                    "$d/hisat2_1.fastq" \
+                    "$d/hisat2_2.fastq" \
+                    2> "$d/minimap2.log" |
+                    samtools view -b -o "$d/minimap2.bam" -
+
+                python scripts/filter_human.py \
+                    "$d/minimap2.bam" \
+                    "$d/hisat2_1.fastq" \
+                    "$d/hisat2_2.fastq" \
+                    {output.u1:q} \
+                    {output.u2:q} \
+                    {params.coverage} \
+                    {params.identity} \
+                    {params.max_unaligned} \
+                    > "$d/minimap2_filter.log"
+
+            else
+
+                : > {output.u1:q}
+                : > {output.u2:q}
+
+                echo "No input reads" > "$d/minimap2_filter.log"
+
+            fi
 
         else
 
-            : > {output.u1:q}
-			: > {output.u2:q}
+            echo "### Skipping Minimap2 host mapping ###"
+
+            cp "$d/hisat2_1.fastq" {output.u1:q}
+            cp "$d/hisat2_2.fastq" {output.u2:q}
+
+            echo "Minimap2 skipped by configuration" \
+                > "$d/minimap2_filter.log"
 
         fi
 
         echo "### Host filtering completed ###"
-        """
+
 
 
 

@@ -23,6 +23,9 @@ virus_fasta: "/home/azureuser/refs/viral/C-RVDBv28.0.fasta"
 # Directory of the viral database in mmi format (for minimap2)
 virus_db: "/home/azureuser/refs/viral/C-RVDBv28.0.mmi"
 
+# Optional third stage of host depletion
+use_minimap2: false
+
 # Number of cores to use
 cores: "4"
 
