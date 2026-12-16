@@ -1,25 +1,24 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AGaVE2 | Viral Contig Explorer</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGaVE2 | Viral Contig Explorer</title>
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-    <h1>AGaVE2 — Viral Contig Explorer</h1>
-
-    <p>An interactive visualization platform for exploring
-        viral sequences identified in human RNA-seq data.</p>
-
-    <h2>Development in progress</h2>
-
-    <p>Developed by Shuo Yang as an extension of AGaVE.</p>
-
-    <a href="https://github.com/jackengtwistio/AGaVE2">
-        View the source code on GitHub
-    </a>
+<h1>AGaVE2 — Viral Contig Explorer</h1>
+<p>Full assembled contigs with viral-reference alignments. An alignment does not establish viral origin.</p>
+<p id="status">No sample data loaded. Generate a report with AGaVE2.</p>
+<section id="viewer" hidden>
+<label for="contig">Contig</label>
+<select id="contig"></select>
+<p id="info"></p>
+<label><input id="rna" type="checkbox"> RNA notation (T → U)</label>
+<pre id="sequence"></pre>
+</section>
+<p><a href="https://github.com/jackengtwistio/AGaVE2">Source code on GitHub</a></p>
+<script id="data" type="application/json">{"records":[],"missing":[]}</script>
+<script src="visualizer.js"></script>
 </body>
-
 </html>

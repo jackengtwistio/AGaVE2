@@ -396,57 +396,6 @@ use rule virus_find as int_find with:
 
 
 
-# Plotting results
-
-rule plot_virus:
-	input:
-		"results/{sample}_aln.csv"
-	output:
-		"results/{sample}_find.log"
-	conda:
-		"envs/plot_results.yml"
-	shell:
-		"""
-
-		printf  "\n###Generating result plots for contigs###\n\n"
-
-		mkdir -p results/plots/{wildcards.sample}/
-
-		Rscript --vanilla scripts/Plot.R {input}  results/plots/{wildcards.sample}/
-
-		rm -f Rplots.pdf
-
-		echo "Workflow runned properly for {wildcards.sample}" > {output}
-
-		"""
-
-
-
-
-
-# Plotting results for genome integration analysis
-
-rule plot_int:
-	input:
-		"results/{sample}_int_id.csv"
-	output:
-		"results/{sample}_int.log"
-	conda:
-		"envs/plot_results.yml"
-	shell:
-		"""
-
-		printf  "\n###Generating result plots for integration sites###\n\n"
-
-		Rscript --vanilla scripts/Plot_int.R {input}  results/plots/{wildcards.sample}/
-
-		echo "Workflow runned properly for integration sites in {wildcards.sample}" > {output}
-
-		"""
-
-
-
-
 
 rule virus_mapping_reads:
 	input:
@@ -537,8 +486,23 @@ rule virus_count:
 
 		rm {params.outdir}telescope*
 
-		rm -f Rplots.pdf
-
 		echo "Workflow runned properly for viral count of reads in {wildcards.sample}" > {output.vc2}
 
 		"""
+
+rule sequence_viewer:
+    input:
+        fasta = "annot/{sample}_contigs.fna",
+        aln = "results/{sample}_aln.csv",
+        html = "docs/index.html",
+        css = "docs/style.css",
+        js = "docs/visualizer.js",
+        builder = "scripts/build_viewer.js"
+    output:
+        "results/{sample}_sequences.html"
+    shell:
+        """
+        node {input.builder:q} {input.fasta:q} {input.aln:q} \
+            {input.html:q} {input.css:q} {input.js:q} \
+            {output:q} {wildcards.sample:q}
+        """

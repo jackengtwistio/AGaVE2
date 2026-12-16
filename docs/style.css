@@ -1,0 +1,5 @@
+body { font: 16px system-ui, sans-serif; max-width: 960px; margin: 32px auto; padding: 0 20px; }
+select { display: block; width: 100%; padding: 8px; }
+pre { background: #f2f4f6; padding: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+label { display: block; margin: 14px 0; }
+#info, #status { overflow-wrap: anywhere; }
