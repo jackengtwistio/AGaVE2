@@ -1,1 +1,110 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AGaVE2 · Nucleotide mapping</title><link rel="stylesheet" href="style.css"><script defer src="script.js"></script></head><body><main><header><div class="eyebrow">AGaVE2 / ALIGNMENT VIEWER</div><h1>Viral nucleotide mapping</h1><p>Explore reference coordinates and compare every aligned base.</p></header><section><div class="controls"><label>Alignment file (PAF with long cs tags)<input id="file" type="file" accept=".paf,text/plain"></label><label>PAF files in results/<select id="files"><option value="">Choose a file</option></select></label></div><p id="status" role="status">Looking for PAF files…</p><p id="provenance" class="note"></p></section><section id="mapping" hidden><h2>Reference mapping</h2><div class="controls"><label>Viral reference<select id="refs"></select></label><label>Minimum alignment length (bp)<input id="minlen" type="number" min="0" value="0"></label><label>Minimum MAPQ<input id="minmapq" type="number" min="0" max="255" value="0"></label><label>Track zoom<select id="zoom"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select></label></div><p id="stats"></p><p class="note">Each row is one PAF alignment. Select any bar to inspect its nucleotide correspondence below. Reference positions are 1-based. Bars show exact PAF reference spans, including any gaps.</p><div id="tracks" class="tracks"></div></section><section id="detail" hidden><h2>Nucleotide alignment</h2><div id="selection" class="selection"></div><p id="details"></p><p id="counts"></p><div class="legend"><span class="match">Match</span><span class="mismatch">Mismatch</span><span class="insertion">Insertion</span><span class="deletion">Deletion</span><span class="skip">Skipped reference / unknown</span></div><div class="nav"><button id="prev">← Previous</button><label>Alignment column / token<input type="number" min="1" value="1" id="jump"></label><button id="next">Next →</button><label>Window<select id="size"><option>80</option><option selected>200</option><option>500</option></select></label><span id="range"></span></div><p class="note">Scroll horizontally. Hover a base for its reference and original query coordinate. Minus-strand query bases are displayed reverse-complemented in reference order. A skipped interval is shown as one token, not as invented bases.</p><div id="bases" class="bases" tabindex="0" aria-label="Scrollable nucleotide alignment"></div></section><footer>Alignment-only viewer · local data, no network service required.</footer></main></body></html>
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>AGaVE2 · Nucleotide mapping</title>
+        <link rel="stylesheet" href="style.css" />
+        <script defer src="script.js"></script>
+    </head>
+    <body>
+        <main>
+            <header>
+                <div class="eyebrow">AGaVE2 / ALIGNMENT VIEWER</div>
+                <h1>Viral nucleotide mapping</h1>
+                <p>Explore reference coordinates and compare every aligned base.</p>
+            </header>
+            <section>
+                <div class="controls">
+                    <label
+                        >Alignment file (PAF with long cs tags)<input
+                            id="file"
+                            type="file"
+                            accept=".paf,text/plain" /></label
+                    ><label
+                        >PAF files in results/<select id="files">
+                            <option value="">Choose a file</option>
+                        </select></label
+                    >
+                </div>
+                <p id="status" role="status">Looking for PAF files…</p>
+                <p id="provenance" class="note"></p>
+            </section>
+            <section id="mapping" hidden>
+                <h2>Reference mapping</h2>
+                <div class="controls">
+                    <label>Viral reference<select id="refs"></select></label
+                    ><label
+                        >Minimum alignment length (bp)<input
+                            id="minlen"
+                            type="number"
+                            min="0"
+                            value="0" /></label
+                    ><label
+                        >Minimum MAPQ<input
+                            id="minmapq"
+                            type="number"
+                            min="0"
+                            max="255"
+                            value="0" /></label
+                    ><label
+                        >Track zoom<select id="zoom">
+                            <option value="1">1×</option>
+                            <option value="2">2×</option>
+                            <option value="5">5×</option>
+                            <option value="10">10×</option>
+                        </select></label
+                    >
+                </div>
+                <p id="stats"></p>
+                <p class="note">
+                    Each row is one PAF alignment. Select any bar to inspect its nucleotide
+                    correspondence below. Reference positions are 1-based. Bars show exact PAF
+                    reference spans, including any gaps.
+                </p>
+                <div id="tracks" class="tracks"></div>
+            </section>
+            <section id="detail" hidden>
+                <h2>Nucleotide alignment</h2>
+                <div id="selection" class="selection"></div>
+                <p id="details"></p>
+                <p id="counts"></p>
+                <div class="legend">
+                    <span class="match">Match</span><span class="mismatch">Mismatch</span
+                    ><span class="insertion">Insertion</span><span class="deletion">Deletion</span
+                    ><span class="skip">Skipped reference / unknown</span>
+                </div>
+                <div class="nav">
+                    <button id="prev">← Previous</button
+                    ><label
+                        >Alignment column / token<input
+                            type="number"
+                            min="1"
+                            value="1"
+                            id="jump" /></label
+                    ><button id="next">Next →</button
+                    ><label
+                        >Window<select id="size">
+                            <option>80</option>
+                            <option selected>200</option>
+                            <option>500</option>
+                        </select></label
+                    ><span id="range"></span>
+                </div>
+                <p class="note">
+                    Scroll horizontally. Hover a base for its reference and original query
+                    coordinate. Minus-strand query bases are displayed reverse-complemented in
+                    reference order. A skipped interval is shown as one token, not as invented
+                    bases.
+                </p>
+                <div
+                    id="bases"
+                    class="bases"
+                    tabindex="0"
+                    aria-label="Scrollable nucleotide alignment"
+                ></div>
+            </section>
+            <footer>Alignment-only viewer · local data, no network service required.</footer>
+        </main>
+    </body>
+</html>
