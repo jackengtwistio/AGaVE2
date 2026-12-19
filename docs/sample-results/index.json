@@ -1,3 +1,10 @@
 [
-    "SRR10156243_orf_aln.paf"
+    "SRR10156243_orf_aln.paf",
+    "hela24282773_SRR24282773_orf_aln.paf",
+    "hela_400MB_HG002_nochim_SRR24282773_orf_aln.paf",
+    "hela_400MB_SRR24282773_orf_aln.paf",
+    "hela_HG002_SRR24282773_orf_aln.paf",
+    "hep3B_HG002_SRR11290066_orf_aln.paf",
+    "hepB11290066_SRR11290066_orf_aln.paf",
+    "normal_retina10156243_SRR10156243_orf_aln.paf"
 ]
